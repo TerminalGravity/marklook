@@ -23,8 +23,8 @@ final class PeekService: NSObject {
     }
 
     func show(_ url: URL, offset: Int = 0) {
-        let data = (try? Data(contentsOf: url)) ?? Data()
-        let doc = MarkLook.renderFile(url: url, data: data, embedImage: PeekService.dataURI)
+        let (data, size) = (try? MarkLook.read(url)) ?? (Data(), 0)
+        let doc = MarkLook.renderFile(url: url, data: data, fileSize: size, embedImage: PeekService.dataURI)
         Self.log.notice("peek \(doc.kind, privacy: .public) ext=\(url.pathExtension.lowercased(), privacy: .public)")
         let panel = PeekPanel(title: url.lastPathComponent, html: doc.html, wide: ["table", "spreadsheet"].contains(doc.kind))
         panel.onClose = { [weak self, weak panel] in self?.panels.removeAll { $0 === panel } }

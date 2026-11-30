@@ -14,8 +14,8 @@ settings:
     CODE_SIGN_IDENTITY: "Apple Development"
     PROVISIONING_PROFILE_SPECIFIER: ""
     ENABLE_HARDENED_RUNTIME: YES
-    MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.3"
+    CURRENT_PROJECT_VERSION: "4"
 targets:
   MarkLook:
     type: application
@@ -114,13 +114,29 @@ targets:
               - dyn.ah62d4rv4ge80n5x0
               - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
               - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
-              - dyn.ah62d4rv4ge8043a
-              - dyn.ah62d4rv4ge8043dd
-              - dyn.ah62d4rv4ge80c6dmqk
-              - dyn.ah62d4rv4ge8043pwrzu0w3a
+              - dyn.ah62d4rv4ge81k3u
+              - dyn.ah62d4rv4ge81k3x0qf3hg
+              - dyn.ah62d4rv4ge80u25q
+              - dyn.ah62d4rv4ge80u7dysa
+              - dyn.ah62d4rv4ge81e3pxsu
+              - public.make-source
+              - dyn.ah62d4rv4ge80n8dbrz2g23k
+              - dyn.ah62d4rv4ge81g2prsb0gn
+              - dyn.ah62d4rv4ge80255dqf0a
+              - dyn.ah62d4rv4ge80k3p0qz0g86drqz1hk
+              - dyn.ah62d4rv4ge80k3p0
+              - dyn.ah62d4rv4ge81a6xtqv40g7dmr71a
+              - dyn.ah62d4rv4ge81a6xtqu
+              - dyn.ah62d4rv4ge81g7dbq7y0632
+              - dyn.ah62d4rv4ge81k3pxsu
+              - dyn.ah62d4rv4ge80k4pxsu
+              - com.apple.iwork.pages.sfftemplate
+              - dyn.ah62d4rv4ge81k5puru
               - public.source-code
               - public.script
               - public.delimited-values-text
+              - public.data
+              - public.unix-executable
         CFBundleDocumentTypes:
           - CFBundleTypeName: Readable text and data
             CFBundleTypeRole: Viewer
@@ -199,10 +215,24 @@ targets:
               - dyn.ah62d4rv4ge80n5x0
               - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
               - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
-              - dyn.ah62d4rv4ge8043a
-              - dyn.ah62d4rv4ge8043dd
-              - dyn.ah62d4rv4ge80c6dmqk
-              - dyn.ah62d4rv4ge8043pwrzu0w3a
+              - dyn.ah62d4rv4ge81k3u
+              - dyn.ah62d4rv4ge81k3x0qf3hg
+              - dyn.ah62d4rv4ge80u25q
+              - dyn.ah62d4rv4ge80u7dysa
+              - dyn.ah62d4rv4ge81e3pxsu
+              - public.make-source
+              - dyn.ah62d4rv4ge80n8dbrz2g23k
+              - dyn.ah62d4rv4ge81g2prsb0gn
+              - dyn.ah62d4rv4ge80255dqf0a
+              - dyn.ah62d4rv4ge80k3p0qz0g86drqz1hk
+              - dyn.ah62d4rv4ge80k3p0
+              - dyn.ah62d4rv4ge81a6xtqv40g7dmr71a
+              - dyn.ah62d4rv4ge81a6xtqu
+              - dyn.ah62d4rv4ge81g7dbq7y0632
+              - dyn.ah62d4rv4ge81k3pxsu
+              - dyn.ah62d4rv4ge80k4pxsu
+              - com.apple.iwork.pages.sfftemplate
+              - dyn.ah62d4rv4ge81k5puru
               - public.source-code
               - public.script
               - public.delimited-values-text
@@ -310,13 +340,30 @@ targets:
               - dyn.ah62d4rv4ge80n5x0
               - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
               - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
-              - dyn.ah62d4rv4ge8043a
-              - dyn.ah62d4rv4ge8043dd
-              - dyn.ah62d4rv4ge80c6dmqk
-              - dyn.ah62d4rv4ge8043pwrzu0w3a
+              - dyn.ah62d4rv4ge81k3u
+              - dyn.ah62d4rv4ge81k3x0qf3hg
+              - dyn.ah62d4rv4ge80u25q
+              - dyn.ah62d4rv4ge80u7dysa
+              - dyn.ah62d4rv4ge81e3pxsu
+              - public.make-source
+              - dyn.ah62d4rv4ge80n8dbrz2g23k
+              - dyn.ah62d4rv4ge81g2prsb0gn
+              - dyn.ah62d4rv4ge80255dqf0a
+              - dyn.ah62d4rv4ge80k3p0qz0g86drqz1hk
+              - dyn.ah62d4rv4ge80k3p0
+              - dyn.ah62d4rv4ge81a6xtqv40g7dmr71a
+              - dyn.ah62d4rv4ge81a6xtqu
+              - dyn.ah62d4rv4ge81g7dbq7y0632
+              - dyn.ah62d4rv4ge81k3pxsu
+              - dyn.ah62d4rv4ge80k4pxsu
+              - com.apple.iwork.pages.sfftemplate
+              - dyn.ah62d4rv4ge81k5puru
               - public.source-code
               - public.script
               - public.delimited-values-text
+              - public.data
+              - public.content
+              - public.unix-executable
     entitlements:
       path: Preview/MarkLookPreview.entitlements
       properties:

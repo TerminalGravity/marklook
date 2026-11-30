@@ -101,13 +101,30 @@
 				<string>dyn.ah62d4rv4ge80n5x0</string>
 				<string>dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u</string>
 				<string>dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32</string>
-				<string>dyn.ah62d4rv4ge8043a</string>
-				<string>dyn.ah62d4rv4ge8043dd</string>
-				<string>dyn.ah62d4rv4ge80c6dmqk</string>
-				<string>dyn.ah62d4rv4ge8043pwrzu0w3a</string>
+				<string>dyn.ah62d4rv4ge81k3u</string>
+				<string>dyn.ah62d4rv4ge81k3x0qf3hg</string>
+				<string>dyn.ah62d4rv4ge80u25q</string>
+				<string>dyn.ah62d4rv4ge80u7dysa</string>
+				<string>dyn.ah62d4rv4ge81e3pxsu</string>
+				<string>public.make-source</string>
+				<string>dyn.ah62d4rv4ge80n8dbrz2g23k</string>
+				<string>dyn.ah62d4rv4ge81g2prsb0gn</string>
+				<string>dyn.ah62d4rv4ge80255dqf0a</string>
+				<string>dyn.ah62d4rv4ge80k3p0qz0g86drqz1hk</string>
+				<string>dyn.ah62d4rv4ge80k3p0</string>
+				<string>dyn.ah62d4rv4ge81a6xtqv40g7dmr71a</string>
+				<string>dyn.ah62d4rv4ge81a6xtqu</string>
+				<string>dyn.ah62d4rv4ge81g7dbq7y0632</string>
+				<string>dyn.ah62d4rv4ge81k3pxsu</string>
+				<string>dyn.ah62d4rv4ge80k4pxsu</string>
+				<string>com.apple.iwork.pages.sfftemplate</string>
+				<string>dyn.ah62d4rv4ge81k5puru</string>
 				<string>public.source-code</string>
 				<string>public.script</string>
 				<string>public.delimited-values-text</string>
+				<string>public.data</string>
+				<string>public.content</string>
+				<string>public.unix-executable</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>

@@ -27,6 +27,9 @@ shots=(
   "python|summarize.py|ql|Xcode"
   "diff|cache-layers.diff|ql|Xcode"
   "log|server.log|ql|Console"
+  "dockerfile|Dockerfile|ql|Xcode"
+  "terraform|main.tf|ql|Xcode"
+  "dotenv|.env.example|ql|TextEdit"
 )
 for entry in "${shots[@]}"; do
   IFS='|' read -r slug sample mode app <<<"$entry"

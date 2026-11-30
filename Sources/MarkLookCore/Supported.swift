@@ -12,6 +12,8 @@ public enum Supported {
         "js", "mjs", "cjs", "jsx", "ts", "tsx", "cts", "swift", "go", "rs", "java", "kt", "c", "h", "cc", "cpp", "hpp", "m",
         "cs", "scala", "dart", "gradle", "groovy", "php", "py", "pyi", "rb", "sh", "bash", "zsh", "command", "sql",
         "css", "scss", "less", "yml", "yaml", "toml", "ini", "cfg", "conf", "env", "properties", "editorconfig",
+        "tf", "tfvars", "hcl", "http", "rest", "mk",
+        "example", "sample", "local", "development", "dev", "production", "prod", "staging", "test", "dist", "template", "tmpl",
     ]
 
     public static var contentTypes: [UTType] {

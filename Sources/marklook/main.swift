@@ -24,9 +24,10 @@ if args.first == "--check" {
     var unreadable = 0
     let started = Date()
     while let path = readLine() {
-        guard let data = FileManager.default.contents(atPath: path) else { unreadable += 1; continue }
+        let url = URL(fileURLWithPath: path)
+        guard let (data, size) = try? MarkLook.read(url) else { unreadable += 1; continue }
         let t0 = Date()
-        let doc = MarkLook.renderFile(url: URL(fileURLWithPath: path), data: data, config: Config())
+        let doc = MarkLook.renderFile(url: url, data: data, fileSize: size, config: Config())
         let dt = Date().timeIntervalSince(t0)
         kinds[doc.kind, default: 0] += 1
         slow.append((dt, path))
@@ -80,7 +81,8 @@ let doc: RenderedDocument
 if let forced {
     doc = MarkLook.render(text: text, fileURL: url, format: forced, footer: footer, config: config)
 } else {
-    doc = MarkLook.renderFile(url: url, data: FileManager.default.contents(atPath: input) ?? Data(), footer: footer, config: config)
+    let (data, size) = (try? MarkLook.read(url)) ?? (Data(), 0)
+    doc = MarkLook.renderFile(url: url, data: data, footer: footer, fileSize: size, config: config)
 }
 if let output {
     try Data(doc.html.utf8).write(to: URL(fileURLWithPath: output))

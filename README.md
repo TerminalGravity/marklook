@@ -25,6 +25,8 @@
 - **Reads Jira wiki markup.** It renders ticket bodies kept in `.md` files: `h2.` headings, `{{monospace}}`, `||tables||`, `{panel}`, `{noformat}`, mentions and `!images!`. It finds the format of each file by itself.
 - **Shows tables as a spreadsheet.** TSV, CSV and XLSX files show a grid with sticky column headers, row numbers, number alignment and every sheet. Excel number formats (`#,##0.00`, `0.0%`, dates and times) are applied.
 - **Colors code and data.** JSON is reformatted with its key order kept. JSONL, YAML, TOML, SQL, shell, Python, TypeScript and about 40 other types get color and line numbers.
+- **Previews files that macOS shows only as an icon.** Dotfiles (`.gitignore`, `.zshrc`, `.env.production`), files with no extension (`Makefile`, `Dockerfile`, `LICENSE`, a `deploy` script with a shebang) and config copies such as `docker-compose.yml.example`. Binary files are declined, so macOS shows its normal preview for them.
+- **Reads any text encoding.** UTF-8, UTF-16 and UTF-32 with a byte order mark, Shift JIS, EUC-KR, GB 18030 and Windows-1252. Files larger than 4 MiB show their first 4 MiB and say so.
 - **Makes logs easy to scan.** Timestamps, `ERROR`, `WARN` and URLs are colored in `.log`, `.out`, `.err` and `.stderr` files, and in TSV cells.
 - **Peeks at any file with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>.** Select files in Finder and push the shortcut. A floating MarkLook panel opens for each file. Push Space or Esc to close it. This also works for `.csv`, `.xlsx`, `.txt` and `.ts`, which macOS keeps for its own Space preview.
 - **Follows the system appearance.** Every view has a light theme and a dark theme.
@@ -41,6 +43,10 @@
 | Config | `yml` `yaml` `toml` `ini` `cfg` `conf` `env` `properties` | ✅ | ✅ |
 | Code | `js` `jsx` `tsx` `cjs` `mjs` `py` `rb` `php` `go` `rs` `swift` `java` `kt` `c` `cpp` `cs` `sql` `sh` `zsh` `css` `scss` … | ✅ | ✅ |
 | Code | `ts` | macOS treats `.ts` as video | ✅ |
+| Docker, Make, Terraform | `Dockerfile` `Makefile` `tf` `tfvars` `hcl` | ✅ | ✅ |
+| Dotfiles and no extension | `.gitignore` `.env*` `.zshrc` `.npmrc` `LICENSE`, shebang scripts | ✅ | ✅ |
+| Role suffixes | `*.example` `*.sample` `*.local` `*.dev` `*.production` `*.staging` `*.test` `*.dist` | ✅ | ✅ |
+| HTTP requests | `http` `rest` | ✅ | ✅ |
 | Logs and text | `log` `out` `err` `stderr` `stdout` `headers` `trace` | ✅ | ✅ |
 | Logs and text | `txt` | macOS keeps its own preview | ✅ |
 | Diffs | `diff` `patch` | ✅ | ✅ |
@@ -150,6 +156,27 @@ The content in each screenshot is MarkLook's real output for a file in [`docs/sa
 <td width="50%"><img src="docs/screenshots/log-dark.png" alt="Server log, dark"></td>
 </tr></table>
 
+### Dockerfile (no extension)
+
+<table><tr>
+<td width="50%"><img src="docs/screenshots/dockerfile-light.png" alt="Dockerfile, light"></td>
+<td width="50%"><img src="docs/screenshots/dockerfile-dark.png" alt="Dockerfile, dark"></td>
+</tr></table>
+
+### Terraform
+
+<table><tr>
+<td width="50%"><img src="docs/screenshots/terraform-light.png" alt="Terraform, light"></td>
+<td width="50%"><img src="docs/screenshots/terraform-dark.png" alt="Terraform, dark"></td>
+</tr></table>
+
+### Dotfile (`.env.example`)
+
+<table><tr>
+<td width="50%"><img src="docs/screenshots/dotenv-light.png" alt=".env file, light"></td>
+<td width="50%"><img src="docs/screenshots/dotenv-dark.png" alt=".env file, dark"></td>
+</tr></table>
+
 ## Install
 
 You need macOS 13 or later, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and an Apple Development signing certificate.
@@ -225,7 +252,8 @@ Open With         ──► MarkLook.app document window ───┘
 
 | Part | File |
 |---|---|
-| Type dispatch, size limits, binary check | [`Reader.swift`](Sources/MarkLookCore/Reader.swift) |
+| Type dispatch, file names, role suffixes, encodings, binary check, size limits | [`Reader.swift`](Sources/MarkLookCore/Reader.swift) |
+| Supported extensions (one list feeds every plist through `scripts/sync-types.sh`) | [`Supported.swift`](Sources/MarkLookCore/Supported.swift) |
 | Jira wiki markup | [`JiraRenderer.swift`](Sources/MarkLookCore/JiraRenderer.swift) |
 | Jira or Markdown detection | [`Format.swift`](Sources/MarkLookCore/Format.swift) |
 | Markdown (cmark-gfm) | [`MarkdownRenderer.swift`](Sources/MarkLookCore/MarkdownRenderer.swift) |
@@ -235,12 +263,15 @@ Open With         ──► MarkLook.app document window ───┘
 | Code, JSON, log and diff coloring | [`Code.swift`](Sources/MarkLookCore/Code.swift) |
 | Page template and both themes | [`Page.swift`](Sources/MarkLookCore/Page.swift) |
 
+The extension also claims the broad types `public.data`, `public.content` and `public.unix-executable`, so Quick Look calls it for dotfiles and files with no extension. For those files, it reads the first 8 KiB. A NUL byte, or more than 30% unexpected control bytes, makes it decline the file, and macOS shows its normal preview.
+
 The XLSX reader uses Apple's Compression framework and `XMLParser`. It has no third-party dependency. The views show at most 5,000 rows for each table, 20,000 lines and 2 million characters, and they say when they cut a file.
 
 ## Development
 
 ```sh
-swift test                  # 51 tests: Jira, Markdown, TSV/CSV, XLSX, JSON, code, logs, dispatch, types
+swift test                  # 56 tests: Jira, Markdown, TSV/CSV, XLSX, JSON, code, logs, file names, encodings, types
+./scripts/sync-types.sh     # rewrites the content-type lists in project.yml from Supported.swift
 ./scripts/screenshots.sh    # renders docs/samples and takes the light and dark screenshots (needs agent-browser)
 ./scripts/install.sh        # builds and installs the app and the extension
 uv run --with openpyxl scripts/make-xlsx-sample.py   # makes docs/samples/budget.xlsx again
@@ -250,6 +281,11 @@ uv run --with openpyxl scripts/make-xlsx-sample.py   # makes docs/samples/budget
 
 1. Delete `/Applications/MarkLook.app`.
 2. Run `qlmanage -r`.
+
+## Acknowledgements
+
+- [QLOmni](https://github.com/j-256/qlomni) documented how Quick Look routes broad types, the binary screen, role suffixes and the encoding fallbacks. MarkLook applies the same findings.
+- [cmark-gfm](https://github.com/swiftlang/swift-cmark) renders the Markdown.
 
 ## License
 

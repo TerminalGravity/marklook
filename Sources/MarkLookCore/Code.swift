@@ -62,6 +62,15 @@ struct Language {
         case "yml", "yaml":
             return Language(lineComments: ["#"], hashNeedsSpace: true, keywords: ["true", "false", "null", "yes", "no"],
                             keyBeforeColon: true)
+        case "make", "mk":
+            return Language(lineComments: ["#"], hashNeedsSpace: false, keywords: ["ifeq", "ifneq", "ifdef", "ifndef", "else", "endif", "include", "define", "endef", "export", "override", ".PHONY"],
+                            dollarVariables: true)
+        case "dockerfile":
+            return Language(lineComments: ["#"], keywords: ["FROM", "RUN", "CMD", "COPY", "ADD", "ENV", "ARG", "WORKDIR", "EXPOSE", "ENTRYPOINT", "USER", "VOLUME", "LABEL", "HEALTHCHECK", "SHELL", "ONBUILD", "STOPSIGNAL", "AS"],
+                            dollarVariables: true)
+        case "tf", "tfvars", "hcl":
+            return Language(lineComments: ["#", "//"], blockComment: ("/*", "*/"), keywords: ["resource", "data", "variable", "output", "module", "provider", "terraform", "locals", "true", "false", "null", "for", "in", "if"],
+                            keyBeforeEquals: true)
         case "toml", "ini", "cfg", "conf", "env", "properties", "editorconfig":
             return Language(lineComments: ["#", ";"], hashNeedsSpace: true, keywords: ["true", "false"], keyBeforeEquals: true)
         default:

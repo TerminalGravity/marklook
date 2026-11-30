@@ -5,28 +5,94 @@ extension MarkLook {
     static let lineLimit = 20_000
     static let charLimit = 2_000_000
     static let rowLimit = 5_000
+    /// Text views read at most this many bytes, so a very large log cannot exhaust the preview's memory.
+    public static let readLimit = 4 * 1024 * 1024
+    static let workbookLimit = 100 * 1024 * 1024
+    /// Suffixes that describe a file's role, not its language (QLOmni's list): `compose.yml.example` is YAML.
+    static let roleSuffixes: Set<String> = ["example", "sample", "local", "development", "dev", "production", "prod", "staging", "test", "dist", "template", "tmpl"]
+
+    /// Reads a file for preview: the whole file for workbooks, otherwise the first `readLimit` bytes.
+    public static func read(_ url: URL) throws -> (data: Data, size: Int) {
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        let ext = url.pathExtension.lowercased()
+        if ext == "xlsx" || ext == "xlsm" {
+            guard size <= workbookLimit else { return (Data(), size) }
+            return (try Data(contentsOf: url), size)
+        }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        return (try handle.read(upToCount: readLimit) ?? Data(), size)
+    }
+
+    /// The extension that picks the view: role suffixes are skipped, and well-known file names map to a language.
+    static func effectiveExtension(for url: URL, text: String?) -> String {
+        let name = url.lastPathComponent.lowercased()
+        var parts = name.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
+        if name.hasPrefix(".env") { return "env" }
+        if let base = parts.first, parts.dropFirst().allSatisfy({ roleSuffixes.contains($0) }) {
+            if ["dockerfile", "containerfile"].contains(base) { return "dockerfile" }
+            if ["makefile", "gnumakefile", "justfile"].contains(base) { return "make" }
+        }
+        while parts.count > 2, let last = parts.last, roleSuffixes.contains(last) { parts.removeLast() }
+        if parts.count >= 2, let last = parts.last, !last.isEmpty, !(parts.count == 2 && parts[0].isEmpty) {
+            if roleSuffixes.contains(last) && parts.count == 2 { return "txt" }
+            return last
+        }
+        let bare = parts.joined(separator: ".")
+        switch bare {
+        case "makefile", "gnumakefile", "justfile": return "make"
+        case "dockerfile", "containerfile": return "dockerfile"
+        case ".gitignore", ".dockerignore", ".npmignore", ".prettierignore", ".eslintignore", ".gitattributes", ".gitmodules",
+             ".gitconfig", ".npmrc", ".yarnrc", ".bashrc", ".zshrc", ".profile", ".bash_profile", ".zprofile", ".inputrc",
+             ".editorconfig", ".nvmrc", ".tool-versions":
+            return [".bashrc", ".zshrc", ".profile", ".bash_profile", ".zprofile", ".inputrc"].contains(bare) ? "sh" : "conf"
+        default: break
+        }
+        if bare.hasPrefix("dockerfile") { return "dockerfile" }
+        if let first = text?.prefix(200).split(separator: "\n", maxSplits: 1).first, first.hasPrefix("#!") {
+            if first.contains("python") { return "py" }
+            if first.contains("node") || first.contains("deno") || first.contains("bun") { return "js" }
+            if first.contains("ruby") { return "rb" }
+            if first.contains("php") { return "php" }
+            return "sh"
+        }
+        return ""
+    }
 
     /// Renders any supported file: Markdown or Jira wiki, delimited tables, XLSX, JSON, code, diffs and logs.
     public static func renderFile(
         url: URL,
         data: Data,
         footer: String? = nil,
+        fileSize: Int = 0,
         config: Config = Config.load(),
         embedImage: @escaping (URL) -> String? = { $0.absoluteString }
     ) -> RenderedDocument {
-        let name = url.lastPathComponent.lowercased()
-        var ext = url.pathExtension.lowercased()
-        if ext.isEmpty && name.hasPrefix(".env") { ext = "env" }
-        if name.hasPrefix(".env.") { ext = "env" }
-
-        if ext == "xlsx" || ext == "xlsm" {
+        let fileSize = max(fileSize, data.count)
+        let rawExt = url.pathExtension.lowercased()
+        if rawExt == "xlsx" || rawExt == "xlsm" {
+            if data.isEmpty && fileSize > workbookLimit {
+                return page("<div class=\"meta\">This workbook is \(bytes(fileSize)). MarkLook previews workbooks up to \(bytes(workbookLimit)).</div>", kind: "spreadsheet", footer: footer)
+            }
             return page(spreadsheet(data), kind: "spreadsheet", footer: footer)
         }
-        if looksBinary(data) {
-            let size = ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)
-            return page("<div class=\"meta\">Binary file · \(size). MarkLook shows text files only.</div>", kind: "binary", footer: footer)
+        guard let text = decode(data) else {
+            return page("<div class=\"meta\">Binary file · \(bytes(max(fileSize, data.count))). MarkLook shows text files only.</div>", kind: "binary", footer: footer)
         }
-        let text = decode(data)
+        let ext = effectiveExtension(for: url, text: text)
+        let truncatedNote = fileSize > data.count ? "<div class=\"meta notice\">Showing the first \(bytes(data.count)) of \(bytes(fileSize)).</div>\n" : ""
+        let result = renderText(text, ext: ext, url: url, footer: footer, config: config, embedImage: embedImage)
+        guard !truncatedNote.isEmpty else { return result }
+        return RenderedDocument(html: result.html.replacingOccurrences(of: "<article class=\"doc\">\n", with: "<article class=\"doc\">\n" + truncatedNote), kind: result.kind)
+    }
+
+    static func bytes(_ n: Int) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file)
+    }
+
+    private static func renderText(
+        _ text: String, ext: String, url: URL, footer: String?, config: Config, embedImage: @escaping (URL) -> String?
+    ) -> RenderedDocument {
 
         if markdownExtensions.contains(ext) {
             return render(text: text, fileURL: url, footer: footer, config: config, embedImage: embedImage)
@@ -34,6 +100,9 @@ extension MarkLook {
         switch ext {
         case "wiki", "jira":
             return render(text: text, fileURL: url, format: .jira, footer: footer, config: config, embedImage: embedImage)
+        case "http", "rest":
+            let clipped = clip(text)
+            return page(codeView(Highlighter.log(clipped.text), label: "HTTP", note: clipped.note), kind: "log", footer: footer)
         case "tsv", "tab":
             return page(table(text, label: "TSV", delimiter: "\t", quoted: false), kind: "table", footer: footer)
         case "csv":
@@ -64,16 +133,43 @@ extension MarkLook {
         RenderedDocument(html: Page.wrap(body: body, kind: kind, footer: footer), kind: kind)
     }
 
+    /// True when the first 8 KiB holds a NUL byte or more than 30% unexpected control bytes (QLOmni's screen).
     static func looksBinary(_ data: Data) -> Bool {
-        data.prefix(8192).contains(0)
+        let sample = data.prefix(8192)
+        guard !sample.isEmpty else { return false }
+        if sample.contains(0) { return true }
+        let allowed: Set<UInt8> = [0x09, 0x0A, 0x0C, 0x0D, 0x1B]
+        let control = sample.filter { ($0 < 0x20 && !allowed.contains($0)) || $0 == 0x7F }.count
+        return Double(control) / Double(sample.count) > 0.3
     }
 
-    static func decode(_ data: Data) -> String {
-        var d = data
-        if d.starts(with: [0xEF, 0xBB, 0xBF]) { d = d.dropFirst(3) }
-        if let s = String(data: d, encoding: .utf8) { return s }
-        if d.starts(with: [0xFF, 0xFE]) || d.starts(with: [0xFE, 0xFF]), let s = String(data: d, encoding: .utf16) { return s }
-        return String(data: d, encoding: .isoLatin1) ?? String(decoding: d, as: UTF8.self)
+    /// Decodes text: byte order marks first (UTF-16 and UTF-32 text holds NUL bytes), then strict UTF-8,
+    /// then Foundation's detector, then Windows-1252. Returns nil for binary data.
+    static func decode(_ data: Data) -> String? {
+        let boms: [([UInt8], String.Encoding)] = [
+            ([0x00, 0x00, 0xFE, 0xFF], .utf32BigEndian), ([0xFF, 0xFE, 0x00, 0x00], .utf32LittleEndian),
+            ([0xEF, 0xBB, 0xBF], .utf8), ([0xFE, 0xFF], .utf16BigEndian), ([0xFF, 0xFE], .utf16LittleEndian),
+        ]
+        for (bom, encoding) in boms where data.starts(with: bom) {
+            return String(data: data.dropFirst(bom.count), encoding: encoding) ?? String(decoding: data.dropFirst(bom.count), as: UTF8.self)
+        }
+        if looksBinary(data) { return nil }
+        if let s = String(data: data, encoding: .utf8) { return s }
+        // A read limit can cut a multibyte UTF-8 character; drop up to 3 trailing bytes and retry.
+        for cut in 1...3 where data.count > cut {
+            if let s = String(data: data.dropLast(cut), encoding: .utf8) { return s }
+        }
+        var converted: NSString?
+        var lossy: ObjCBool = false
+        let detected = NSString.stringEncoding(for: data, encodingOptions: [
+            .suggestedEncodingsKey: [String.Encoding.shiftJIS.rawValue, String.Encoding.japaneseEUC.rawValue,
+                                     CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)),
+                                     CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.EUC_KR.rawValue)),
+                                     String.Encoding.windowsCP1252.rawValue],
+            .allowLossyKey: false,
+        ], convertedString: &converted, usedLossyConversion: &lossy)
+        if detected != 0, let converted { return converted as String }
+        return String(data: data, encoding: .windowsCP1252) ?? String(decoding: data, as: UTF8.self)
     }
 
     private static func clip(_ text: String) -> (text: String, note: String?) {

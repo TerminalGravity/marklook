@@ -16,10 +16,15 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 
     func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply {
         let url = request.fileURL
-        let data = try Data(contentsOf: url)
+        let (data, size) = try MarkLook.read(url)
         let images = ImageAttachments()
         let config = Config.load()
-        let doc = MarkLook.renderFile(url: url, data: data, footer: Self.footer, config: config, embedImage: images.add)
+        let doc = MarkLook.renderFile(url: url, data: data, footer: Self.footer, fileSize: size, config: config, embedImage: images.add)
+        if doc.kind == "binary" {
+            // Declining lets Quick Look show its standard preview (icon and file info) for binaries.
+            Self.log.notice("declined binary ext=\(url.pathExtension.lowercased(), privacy: .public)")
+            throw CocoaError(.fileReadCorruptFile)
+        }
         let html = Data(doc.html.utf8)
         let attachments = images.items
         Self.log.notice("rendered \(doc.kind, privacy: .public) ext=\(url.pathExtension.lowercased(), privacy: .public) images=\(attachments.count, privacy: .public) people=\(config.people.count, privacy: .public) jira=\(config.jiraBaseURL != nil, privacy: .public)")

@@ -190,3 +190,61 @@ final class SupportedTests: XCTestCase {
         XCTAssertFalse(ids.contains("public.avchd-mpeg-2-transport-stream"))
     }
 }
+
+final class FileNameAndEncodingTests: XCTestCase {
+    private func ext(_ name: String, _ text: String? = nil) -> String {
+        MarkLook.effectiveExtension(for: URL(fileURLWithPath: "/tmp/\(name)"), text: text)
+    }
+
+    func testRoleSuffixesAndWellKnownNames() {
+        XCTAssertEqual(ext("docker-compose.yml.example"), "yml")
+        XCTAssertEqual(ext("settings.json.local"), "json")
+        XCTAssertEqual(ext("config.example"), "txt")
+        XCTAssertEqual(ext(".env.production"), "env")
+        XCTAssertEqual(ext("Makefile"), "make")
+        XCTAssertEqual(ext("Dockerfile.dev"), "dockerfile")
+        XCTAssertEqual(ext(".gitignore"), "conf")
+        XCTAssertEqual(ext(".zshrc"), "sh")
+        XCTAssertEqual(ext("app.test.ts"), "ts")
+        XCTAssertEqual(ext("deploy", "#!/usr/bin/env bash\necho hi"), "sh")
+        XCTAssertEqual(ext("tool", "#!/usr/bin/env python3\nprint(1)"), "py")
+        XCTAssertEqual(ext("LICENSE", "MIT License"), "")
+    }
+
+    func testByteOrderMarksComeBeforeTheBinaryCheck() {
+        var utf16 = Data([0xFF, 0xFE])
+        utf16.append("hello\n".data(using: .utf16LittleEndian)!)
+        XCTAssertEqual(MarkLook.decode(utf16), "hello\n")
+        var utf32 = Data([0xFF, 0xFE, 0x00, 0x00])
+        utf32.append("ok".data(using: .utf32LittleEndian)!)
+        XCTAssertEqual(MarkLook.decode(utf32), "ok")
+    }
+
+    func testBinaryScreen() {
+        XCTAssertNil(MarkLook.decode(Data([0xCF, 0xFA, 0xED, 0xFE, 0x07, 0x00])))
+        XCTAssertNil(MarkLook.decode(Data(repeating: 0x01, count: 100)))
+        XCTAssertNotNil(MarkLook.decode(Data("a\tb\u{1B}[31mred\u{1B}[0m\n".utf8)))
+    }
+
+    func testLegacyEncodingsAndCutUTF8() {
+        let japanese = "日本語のテキストです。ログの一行目。"
+        XCTAssertEqual(MarkLook.decode(japanese.data(using: .shiftJIS)!), japanese)
+        let cut = Data("caf\u{e9}".utf8).dropLast()
+        XCTAssertEqual(MarkLook.decode(cut), "caf")
+    }
+
+    func testDispatchForNamesAndTruncation() {
+        func render(_ name: String, _ text: String, size: Int = 0) -> RenderedDocument {
+            MarkLook.renderFile(url: URL(fileURLWithPath: "/tmp/\(name)"), data: Data(text.utf8), fileSize: size, config: Config())
+        }
+        XCTAssertEqual(render("Makefile", "all:\n\techo $(CC)").kind, "code")
+        XCTAssertEqual(render("deploy", "#!/bin/sh\nexit 0").kind, "code")
+        let compose = render("compose.yml.example", "services:\n  web:\n    image: nginx")
+        XCTAssertTrue(compose.html.contains("<span class=\"tk-key\">services</span>"), compose.html)
+        XCTAssertEqual(render("main.tf", "resource \"x\" \"y\" {}").kind, "code")
+        XCTAssertEqual(render("LICENSE", "MIT License").kind, "log")
+        let big = render("huge.log", "line\n", size: 50_000_000)
+        XCTAssertTrue(big.html.contains("Showing the first 5 bytes of 50 MB."), big.html)
+        XCTAssertEqual(MarkLook.renderFile(url: URL(fileURLWithPath: "/tmp/ls"), data: Data([0xCF, 0xFA, 0, 0]), config: Config()).kind, "binary")
+    }
+}
