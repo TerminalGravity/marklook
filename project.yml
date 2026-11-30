@@ -14,8 +14,8 @@ settings:
     CODE_SIGN_IDENTITY: "Apple Development"
     PROVISIONING_PROFILE_SPECIFIER: ""
     ENABLE_HARDENED_RUNTIME: YES
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
 targets:
   MarkLook:
     type: application
@@ -32,6 +32,95 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.utilities
+        NSServices:
+          - NSMenuItem:
+              default: Preview in MarkLook
+            NSMessage: previewFiles
+            NSPortName: MarkLook
+            NSRequiredContext: {}
+            NSKeyEquivalent:
+              default: E
+            NSSendFileTypes:
+              - net.daringfireball.markdown
+              - dyn.ah62d4rv4ge8043dts71a
+              - dyn.ah62d4rv4ge80445e
+              - dyn.ah62d4rv4ge80445er2
+              - dyn.ah62d4rv4ge8043d1r2
+              - dyn.ah62d4rv4ge8043dytb4a
+              - dyn.ah62d4rv4ge81e5pe
+              - dyn.ah62d4rv4ge81c5pe
+              - dyn.ah62d4rv4ge8043d2
+              - dyn.ah62d4rv4ge81s4ppre
+              - dyn.ah62d4rv4ge80y4pwqe
+              - public.plain-text
+              - com.apple.log
+              - dyn.ah62d4rv4ge8087py
+              - dyn.ah62d4rv4ge80n6xw
+              - dyn.ah62d4rv4ge81g7deqz3he
+              - dyn.ah62d4rv4ge81g7der741k
+              - dyn.ah62d4rv4ge80u3pbqvw1e62
+              - dyn.ah62d4rv4ge81k6xbqrwu
+              - public.tab-separated-values-text
+              - dyn.ah62d4rv4ge81k2pc
+              - public.comma-separated-values-text
+              - org.openxmlformats.spreadsheetml.sheet
+              - org.openxmlformats.spreadsheetml.sheet.macroenabled
+              - public.json
+              - dyn.ah62d4rv4ge80y65tr30a
+              - public.ndjson
+              - public.geojson
+              - dyn.ah62d4rv4ge80u2pw
+              - dyn.ah62d4rv4ge81s3pcrzu064pgqz31k
+              - dyn.ah62d4rv4ge80y65tr3vu
+              - public.patch-file
+              - com.netscape.javascript-source
+              - dyn.ah62d4rv4ge80g4xx
+              - dyn.ah62d4rv4ge80y652
+              - public.mpeg-2-transport-stream
+              - com.microsoft.typescript
+              - dyn.ah62d4rv4ge80g7dx
+              - public.swift-source
+              - dyn.ah62d4rv4ge80s52
+              - dyn.ah62d4rv4ge81e62
+              - com.sun.java-source
+              - dyn.ah62d4rv4ge8007a
+              - public.c-source
+              - public.c-header
+              - public.c-plus-plus-source
+              - public.c-plus-plus-header
+              - public.objective-c-source
+              - dyn.ah62d4rv4ge80g62
+              - dyn.ah62d4rv4ge81g25brvuu
+              - dyn.ah62d4rv4ge80k2pwsu
+              - dyn.ah62d4rv4ge80s6xbqv0gn
+              - dyn.ah62d4rv4ge80s6xtr75hw
+              - public.php-script
+              - public.python-script
+              - dyn.ah62d4rv4ge81a8pm
+              - public.ruby-script
+              - public.shell-script
+              - public.bash-script
+              - public.zsh-script
+              - com.apple.terminal.shell-script
+              - dyn.ah62d4rv4ge81g6pq
+              - public.css
+              - dyn.ah62d4rv4ge81g25xsq
+              - dyn.ah62d4rv4ge8023pxsq
+              - public.yaml
+              - dyn.ah62d4rv4ge81k55rru
+              - dyn.ah62d4rv4ge80w5xm
+              - dyn.ah62d4rv4ge80g3xh
+              - dyn.ah62d4rv4ge80g55sq2
+              - dyn.ah62d4rv4ge80n5x0
+              - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
+              - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
+              - dyn.ah62d4rv4ge8043a
+              - dyn.ah62d4rv4ge8043dd
+              - dyn.ah62d4rv4ge80c6dmqk
+              - dyn.ah62d4rv4ge8043pwrzu0w3a
+              - public.source-code
+              - public.script
+              - public.delimited-values-text
         CFBundleDocumentTypes:
           - CFBundleTypeName: Readable text and data
             CFBundleTypeRole: Viewer
@@ -110,13 +199,6 @@ targets:
               - dyn.ah62d4rv4ge80n5x0
               - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
               - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
-              - public.markdown
-              - com.unknown.md
-              - io.typora.markdown
-              - net.ia.markdown
-              - com.rstudio.rmarkdown
-              - org.quarto.qmarkdown
-              - com.nutstore.down
               - dyn.ah62d4rv4ge8043a
               - dyn.ah62d4rv4ge8043dd
               - dyn.ah62d4rv4ge80c6dmqk
@@ -228,13 +310,6 @@ targets:
               - dyn.ah62d4rv4ge80n5x0
               - dyn.ah62d4rv4ge81a6xtsbw1e7dmqz3u
               - dyn.ah62d4rv4ge80n3dmsv11e25tr3xgw32
-              - public.markdown
-              - com.unknown.md
-              - io.typora.markdown
-              - net.ia.markdown
-              - com.rstudio.rmarkdown
-              - org.quarto.qmarkdown
-              - com.nutstore.down
               - dyn.ah62d4rv4ge8043a
               - dyn.ah62d4rv4ge8043dd
               - dyn.ah62d4rv4ge80c6dmqk

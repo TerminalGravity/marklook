@@ -1,3 +1,4 @@
+import UniformTypeIdentifiers
 import XCTest
 @testable import MarkLookCore
 
@@ -172,5 +173,20 @@ final class ReviewFixTests: XCTestCase {
     func testTableCellsShowLogLevels() {
         let doc = MarkLook.renderFile(url: URL(fileURLWithPath: "/tmp/b.tsv"), data: Data("2026-11-30T15:14:42Z\tStep #3: ERROR deploy timed out".utf8), config: Config())
         XCTAssertTrue(doc.html.contains("<span class=\"tk-err\">ERROR</span>"), doc.html)
+    }
+}
+
+final class SupportedTests: XCTestCase {
+    func testEveryExtensionHasAContentType() {
+        let missing = Supported.extensions.filter { UTType(filenameExtension: $0) == nil }
+        XCTAssertEqual(missing, [])
+    }
+
+    func testSystemOwnedTypesAreOpenableInTheApp() {
+        let ids = Set(Supported.contentTypes.map(\.identifier))
+        for id in ["org.openxmlformats.spreadsheetml.sheet", "public.comma-separated-values-text", "public.plain-text", "public.mpeg-2-transport-stream"] {
+            XCTAssertTrue(ids.contains(id), id)
+        }
+        XCTAssertFalse(ids.contains("public.avchd-mpeg-2-transport-stream"))
     }
 }

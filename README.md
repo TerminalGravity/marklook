@@ -7,7 +7,7 @@
 <p align="center">
   <b>Quick Look for the files you read every day.</b><br>
   Markdown, Jira wiki markup, TSV, JSON, YAML, logs, diffs and code in Finder's Space-bar preview.<br>
-  Excel and CSV files open in the MarkLook app with the same view. Light mode and dark mode for every type.
+  Push <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> for the same view of Excel, CSV and every other type. Light mode and dark mode for every type.
 </p>
 
 <p align="center">
@@ -15,6 +15,7 @@
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
   <img alt="Quick Look extension" src="https://img.shields.io/badge/Quick%20Look-extension-0A84FF">
   <img alt="No runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-cmark--gfm%20only-2ea44f">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
 ---
@@ -25,12 +26,13 @@
 - **Shows tables as a spreadsheet.** TSV, CSV and XLSX files show a grid with sticky column headers, row numbers, number alignment and every sheet. Excel number formats (`#,##0.00`, `0.0%`, dates and times) are applied.
 - **Colors code and data.** JSON is reformatted with its key order kept. JSONL, YAML, TOML, SQL, shell, Python, TypeScript and about 40 other types get color and line numbers.
 - **Makes logs easy to scan.** Timestamps, `ERROR`, `WARN` and URLs are colored in `.log`, `.out`, `.err` and `.stderr` files, and in TSV cells.
+- **Peeks at any file with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>.** Select files in Finder and push the shortcut. A floating MarkLook panel opens for each file. Push Space or Esc to close it. This also works for `.csv`, `.xlsx`, `.txt` and `.ts`, which macOS keeps for its own Space preview.
 - **Follows the system appearance.** Every view has a light theme and a dark theme.
 - **Stays fast and local.** One small Swift renderer, no JavaScript and no network. A 2 MB file renders in well under a second.
 
 ## Supported files
 
-| Group | Extensions | Space in Finder | Open With → MarkLook |
+| Group | Extensions | Space in Finder | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> and Open With |
 |---|---|:---:|:---:|
 | Markdown and Jira | `md` `markdown` `mdx` `rmd` `qmd` `wiki` `jira` … | ✅ | ✅ |
 | Tables | `tsv` `tab` | ✅ | ✅ |
@@ -44,7 +46,7 @@
 | Diffs | `diff` `patch` | ✅ | ✅ |
 
 > [!NOTE]
-> macOS sends `.csv`, `.xlsx`, `.txt` and `.ts` files to its own built-in previewers first. A third-party Quick Look extension cannot replace them. For these four types, right-click the file and choose **Open With → MarkLook**, or drag the file onto the MarkLook icon. See [Why some types open in the app](#why-some-types-open-in-the-app).
+> macOS sends `.csv`, `.xlsx`, `.txt` and `.ts` files to its own built-in previewers first. A third-party Quick Look extension cannot replace them. For these four types, select the file and push <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>, or choose **Open With → MarkLook**. See [Why some types use the shortcut](#why-some-types-use-the-shortcut).
 
 ## Gallery
 
@@ -71,14 +73,14 @@ The content in each screenshot is MarkLook's real output for a file in [`docs/sa
 <td width="50%"><img src="docs/screenshots/tsv-dark.png" alt="TSV build log, dark"></td>
 </tr></table>
 
-### Excel workbook (MarkLook app)
+### Excel workbook (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> or Open With)
 
 <table><tr>
 <td width="50%"><img src="docs/screenshots/xlsx-light.png" alt="XLSX workbook, light"></td>
 <td width="50%"><img src="docs/screenshots/xlsx-dark.png" alt="XLSX workbook, dark"></td>
 </tr></table>
 
-### CSV (MarkLook app)
+### CSV (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> or Open With)
 
 <table><tr>
 <td width="50%"><img src="docs/screenshots/csv-light.png" alt="CSV, light"></td>
@@ -168,11 +170,14 @@ If a different Markdown preview still shows, turn it off:
 ## Use
 
 - **Quick Look:** select a file in Finder and push Space.
-- **MarkLook app:** right-click a file and choose **Open With → MarkLook**, or drag the file onto the app. Use the app for `.csv`, `.xlsx`, `.txt` and `.ts`. MarkLook does not change your default apps.
+- **Peek:** select one or more files in Finder and push <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>. A floating panel opens for each file (eight at most). Push Space or Esc to close a panel. The same command is in the Finder menu: **Finder → Services → Preview in MarkLook**, and in the right-click menu under **Services** or **Quick Actions**.
+- **Open With:** right-click a file and choose **Open With → MarkLook**, or drag the file onto the app. MarkLook does not change your default apps.
+
+To change the shortcut, open **System Settings → Keyboard → Keyboard Shortcuts → Services → Files and Folders → Preview in MarkLook**.
 
 The footer of each preview shows only the extension name and version.
 
-## Why some types open in the app
+## Why some types use the shortcut
 
 macOS has built-in previewers for some types, and Quick Look uses them before any third-party extension:
 
@@ -182,7 +187,7 @@ macOS has built-in previewers for some types, and Quick Look uses them before an
 | `.txt` | The built-in text view |
 | `.ts` | The video player (`.ts` is an MPEG-2 transport stream for macOS) |
 
-MarkLook declares these types. In tests on macOS 26, Quick Look still did not call the extension for them. macOS 15 and later removed third-party `.qlgenerator` plug-ins, and the Quick Look settings do not list the system previewers, so you cannot turn them off. More detail: [Eclectic Light: How Sequoia has changed QuickLook](https://eclecticlight.co/2024/10/31/how-sequoia-has-changed-quicklook-and-its-thumbnails/), [QLOmni notes](https://github.com/j-256/qlomni) and [Apple Developer Forums](https://developer.apple.com/forums/thread/731316).
+MarkLook declares these types. In tests on macOS 26, Quick Look still did not call the extension for them. That is why the <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> service exists: it gives these files the same preview, one shortcut away. macOS 15 and later removed third-party `.qlgenerator` plug-ins, and the Quick Look settings do not list the system previewers, so you cannot turn them off. More detail: [Eclectic Light: How Sequoia has changed QuickLook](https://eclecticlight.co/2024/10/31/how-sequoia-has-changed-quicklook-and-its-thumbnails/), [QLOmni notes](https://github.com/j-256/qlomni) and [Apple Developer Forums](https://developer.apple.com/forums/thread/731316).
 
 ## Settings (optional)
 
@@ -213,9 +218,9 @@ Options: `--jira` or `--markdown` sets the Markdown format, `--footer TEXT` adds
 ## How it works
 
 ```
-Finder (Space) ──► MarkLookPreview.appex ─┐
-                                          ├─► MarkLookCore.renderFile(url, data) ──► one HTML page
-Open With      ──► MarkLook.app (WebKit) ─┘
+Finder (Space)    ──► MarkLookPreview.appex ──────────┐
+Finder (⇧⌘E)      ──► MarkLook.app service ─► panel ──┼─► MarkLookCore.renderFile(url, data) ──► one HTML page
+Open With         ──► MarkLook.app document window ───┘
 ```
 
 | Part | File |
@@ -235,7 +240,7 @@ The XLSX reader uses Apple's Compression framework and `XMLParser`. It has no th
 ## Development
 
 ```sh
-swift test                  # 49 tests: Jira, Markdown, TSV/CSV, XLSX, JSON, code, logs, dispatch
+swift test                  # 51 tests: Jira, Markdown, TSV/CSV, XLSX, JSON, code, logs, dispatch, types
 ./scripts/screenshots.sh    # renders docs/samples and takes the light and dark screenshots (needs agent-browser)
 ./scripts/install.sh        # builds and installs the app and the extension
 uv run --with openpyxl scripts/make-xlsx-sample.py   # makes docs/samples/budget.xlsx again
@@ -245,3 +250,7 @@ uv run --with openpyxl scripts/make-xlsx-sample.py   # makes docs/samples/budget
 
 1. Delete `/Applications/MarkLook.app`.
 2. Run `qlmanage -r`.
+
+## License
+
+[MIT](LICENSE)

@@ -4,8 +4,27 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let peek = PeekService()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.servicesProvider = peek
+        NSUpdateDynamicServices()
+    }
+
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { false }
+}
+
 @main
 struct MarkLookApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    init() {
+        // Written to MarkLook's own domain, which wins over the global "keep windows" setting.
+        UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
+        UserDefaults.standard.register(defaults: ["NSShowAppCentricOpenPanelInsteadOfUntitledFile": false])
+    }
+
     var body: some Scene {
         DocumentGroup(viewing: PreviewDocument.self) { file in
             PreviewView(html: file.document.html(for: file.fileURL))
