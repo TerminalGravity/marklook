@@ -20,6 +20,6 @@ let package = Package(
             ]
         ),
         .executableTarget(name: "marklook", dependencies: ["MarkLookCore"]),
-        .testTarget(name: "MarkLookCoreTests", dependencies: ["MarkLookCore"]),
+        .testTarget(name: "MarkLookCoreTests", dependencies: ["MarkLookCore"], resources: [.copy("Fixtures")]),
     ]
 )

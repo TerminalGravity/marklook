@@ -1,0 +1,1 @@
+{"name":"web-app","version":"2.4.1","private":true,"deploy":{"region":"us-west1","minInstances":1,"maxInstances":8,"cpu":2,"memory":"1Gi","concurrency":{"group":"deploy-main","cancelInProgress":true}},"features":["layer-cache","health-check","slack-notify"],"healthCheck":{"path":"/api/health","timeoutSeconds":5,"expect":{"status":"ok"}},"owner":null}

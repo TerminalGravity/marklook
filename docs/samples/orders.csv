@@ -1,0 +1,8 @@
+order_id,customer,placed,items,total,status,notes
+10421,Ada Lovelace,2026-11-24,3,128.40,shipped,
+10422,Grace Hopper,2026-11-24,1,19.99,shipped,"Gift wrap, no receipt"
+10423,Alan Turing,2026-11-25,5,342.10,processing,"Split into ""two"" boxes"
+10424,Katherine Johnson,2026-11-26,2,64.00,cancelled,Customer request
+10425,Radia Perlman,2026-11-27,4,211.75,shipped,
+10426,Margaret Hamilton,2026-11-28,1,9.50,refunded,Damaged in transit
+10427,Barbara Liskov,2026-11-29,6,488.00,processing,

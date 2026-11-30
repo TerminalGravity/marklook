@@ -1,0 +1,16 @@
+2026-11-30T15:05:56.536Z	starting build "4f2c91e0-7d1a" using release legacy
+2026-11-30T15:05:57.102Z	FETCHSOURCE
+2026-11-30T15:06:00.094Z	From https://github.com/example/web-app
+2026-11-30T15:06:00.560Z	HEAD is now at 39f6d5d Merge pull request #461 from example/cache-layers
+2026-11-30T15:06:01.635Z	Starting Step #0
+2026-11-30T15:06:03.043Z	Step #0: Pulling image: gcr.io/example/cloud-sdk
+2026-11-30T15:06:56.082Z	Step #0: Downloaded newer image for gcr.io/example/cloud-sdk:latest
+2026-11-30T15:06:59.698Z	Step #0: Cancelling older builds for this trigger...
+2026-11-30T15:07:02.986Z	Step #0: WARNING cancelled build a93a517 was newer than this one
+2026-11-30T15:07:04.221Z	Starting Step #1
+2026-11-30T15:07:04.880Z	Step #1: docker build --no-cache -t web:4f2c91e .
+2026-11-30T15:13:21.417Z	Step #1: Successfully built 0168e191fb6d
+2026-11-30T15:13:41.903Z	Starting Step #2: push
+2026-11-30T15:14:42.650Z	Step #3: ERROR deploy timed out after 60 s, retrying
+2026-11-30T15:15:43.012Z	Step #3: Service [web] revision [web-00412] is live
+2026-11-30T15:15:43.390Z	DONE

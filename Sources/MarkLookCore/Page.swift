@@ -1,10 +1,11 @@
 enum Page {
-    static func wrap(body: String, format: SourceFormat, footer: String?) -> String {
+    static func wrap(body: String, kind: String, footer: String?) -> String {
+        let layout = ["table", "spreadsheet"].contains(kind) ? "table" : (["json", "jsonl", "code", "diff", "log", "binary"].contains(kind) ? "code" : kind)
         var html = """
         <!doctype html>
         <html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
         <style>\(css)</style></head>
-        <body class="fmt-\(format.rawValue)"><article class="doc">
+        <body class="fmt-\(layout) kind-\(kind)"><article class="doc">
 
         """
         html += body
@@ -22,6 +23,10 @@ enum Page {
       --mention-bg: #ddf4ff; --mention-fg: #0550ae; --key: #cf222e; --val: #0a3069;
       --info: #deebff; --info-b: #4c9aff; --warn: #fffae6; --warn-b: #ffab00;
       --err: #ffebe6; --err-b: #ff5630; --ok: #e3fcef; --ok-b: #36b37e; --note: #eae6ff; --note-b: #6554c0;
+      --tk-comment: #6e7781; --tk-string: #0a3069; --tk-number: #0550ae; --tk-keyword: #cf222e; --tk-key: #953800;
+      --tk-var: #8250df; --tk-ts: #57606a; --tk-err: #cf222e; --tk-warn: #9a6700; --tk-punct: #57606a;
+      --d-add: rgba(46,160,67,.14); --d-del: rgba(248,81,73,.14); --d-hunk: #8250df;
+      --zebra: #f8fafc; --rn: #f3f5f8; --grid-line: #e1e6ec;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -30,6 +35,10 @@ enum Page {
         --mention-bg: #12263f; --mention-fg: #79c0ff; --key: #ff7b72; --val: #a5d6ff;
         --info: #0c2244; --info-b: #388bfd; --warn: #2e2306; --warn-b: #d29922;
         --err: #3a1414; --err-b: #f85149; --ok: #0d2a1c; --ok-b: #3fb950; --note: #221a3d; --note-b: #a371f7;
+        --tk-comment: #8b949e; --tk-string: #a5d6ff; --tk-number: #79c0ff; --tk-keyword: #ff7b72; --tk-key: #ffa657;
+        --tk-var: #d2a8ff; --tk-ts: #8b949e; --tk-err: #ff7b72; --tk-warn: #e3b341; --tk-punct: #8b949e;
+        --d-add: rgba(46,160,67,.22); --d-del: rgba(248,81,73,.22); --d-hunk: #d2a8ff;
+        --zebra: #11161d; --rn: #161b22; --grid-line: #30363d;
       }
     }
     html { background: var(--bg); }
@@ -83,6 +92,33 @@ enum Page {
     li > input[type=checkbox] { margin: 0 .5em 0 -1.5em; vertical-align: -1px; }
     .footnotes { font-size: .9em; color: var(--muted); border-top: 1px solid var(--border); margin-top: 1.5em; padding-top: .5em; }
     del { color: var(--muted); }
+    .meta { font: 12px/1.5 -apple-system, sans-serif; color: var(--muted); margin: 0 0 10px; }
+    .fmt-code .doc, .fmt-table .doc { max-width: none; padding: 14px 18px 24px; }
+    .fmt-table .doc { padding: 14px 0 24px; }
+    .fmt-table .doc > .meta, .fmt-table .sheets, .fmt-table .sheet > h2, .fmt-table .sheet > .meta, .fmt-table .ml-footer { margin-left: 18px; margin-right: 18px; }
+    .code-view { counter-reset: ln; font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; background: none; border: 0; padding: 0; margin: 0; overflow: visible; }
+    .code-view .l { display: block; position: relative; padding: 0 8px 0 4.4em; white-space: pre-wrap; word-break: break-word; min-height: 1.6em; }
+    .code-view .l::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: 3.3em; text-align: right;
+      color: var(--muted); opacity: .55; -webkit-user-select: none; user-select: none; }
+    .tk-comment { color: var(--tk-comment); font-style: italic; } .tk-string { color: var(--tk-string); }
+    .tk-number { color: var(--tk-number); } .tk-keyword { color: var(--tk-keyword); } .tk-key { color: var(--tk-key); }
+    .tk-var { color: var(--tk-var); } .tk-ts { color: var(--tk-ts); } .tk-url { color: var(--link); }
+    .tk-err { color: var(--tk-err); font-weight: 600; } .tk-warn { color: var(--tk-warn); font-weight: 600; } .tk-punct { color: var(--tk-punct); }
+    .l.d-add { background: var(--d-add); } .l.d-del { background: var(--d-del); }
+    .l.d-hunk { color: var(--d-hunk); } .l.d-meta { color: var(--muted); font-weight: 600; }
+    table.grid { border-collapse: separate; border-spacing: 0; font: 12.5px/1.45 -apple-system, sans-serif; width: max-content; min-width: 100%; margin: 0 0 12px; }
+    .grid th, .grid td { border: 0; border-right: 1px solid var(--grid-line); border-bottom: 1px solid var(--grid-line);
+      padding: 4px 10px; max-width: 46em; white-space: pre-wrap; word-break: break-word; vertical-align: top; text-align: left; }
+    .grid thead th { position: sticky; top: 0; z-index: 2; background: var(--th); border-top: 1px solid var(--grid-line); font-weight: 600; }
+    .grid .rn { position: sticky; left: 0; z-index: 1; background: var(--rn); color: var(--muted); text-align: right;
+      font-variant-numeric: tabular-nums; min-width: 2.6em; border-left: 1px solid var(--grid-line); }
+    .grid thead .rn { z-index: 3; }
+    .grid tbody tr:nth-child(even) td:not(.rn) { background: var(--zebra); }
+    .grid td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sheets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sheets a { font: 12px -apple-system, sans-serif; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--fg); }
+    .sheet > h2 { font-size: 1.1em; border: 0; margin: 1.2em 0 .3em; padding: 0; }
+    .sheet:first-of-type > h2 { margin-top: .4em; }
     .ml-footer { margin-top: 2.5em; padding-top: .8em; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
     """
 }

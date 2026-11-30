@@ -16,14 +16,14 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 
     func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply {
         let url = request.fileURL
-        let text = String(decoding: try Data(contentsOf: url), as: UTF8.self)
+        let data = try Data(contentsOf: url)
         let images = ImageAttachments()
         let config = Config.load()
-        let doc = MarkLook.render(text: text, fileURL: url, footer: Self.footer, config: config, embedImage: images.add)
+        let doc = MarkLook.renderFile(url: url, data: data, footer: Self.footer, config: config, embedImage: images.add)
         let html = Data(doc.html.utf8)
         let attachments = images.items
-        Self.log.notice("rendered \(doc.format.rawValue, privacy: .public) images=\(attachments.count, privacy: .public) people=\(config.people.count, privacy: .public) jira=\(config.jiraBaseURL != nil, privacy: .public)")
-        return QLPreviewReply(dataOfContentType: .html, contentSize: CGSize(width: 1000, height: 1200)) { reply in
+        Self.log.notice("rendered \(doc.kind, privacy: .public) ext=\(url.pathExtension.lowercased(), privacy: .public) images=\(attachments.count, privacy: .public) people=\(config.people.count, privacy: .public) jira=\(config.jiraBaseURL != nil, privacy: .public)")
+        return QLPreviewReply(dataOfContentType: .html, contentSize: CGSize(width: ["table", "spreadsheet"].contains(doc.kind) ? 1200 : 1000, height: 1100)) { reply in
             reply.stringEncoding = .utf8
             reply.attachments = attachments
             return html

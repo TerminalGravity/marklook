@@ -2,7 +2,8 @@ import Foundation
 
 public struct RenderedDocument {
     public let html: String
-    public let format: SourceFormat
+    /// The view used: markdown, jira, table, spreadsheet, json, jsonl, code, diff, log or binary.
+    public let kind: String
 }
 
 public enum MarkLook {
@@ -30,7 +31,7 @@ public enum MarkLook {
         case .markdown:
             body = rewriteImageSources(MarkdownRenderer.render(text), resolve: resolve)
         }
-        return RenderedDocument(html: Page.wrap(body: body, format: fmt, footer: footer), format: fmt)
+        return RenderedDocument(html: Page.wrap(body: body, kind: fmt.rawValue, footer: footer), kind: fmt.rawValue)
     }
 
     static func locateImage(_ name: String, near fileURL: URL?) -> URL? {

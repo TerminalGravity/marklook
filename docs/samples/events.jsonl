@@ -1,0 +1,5 @@
+{"ts":"2026-11-30T15:05:56Z","level":"info","event":"build.start","build":"4f2c91e","trigger":"push"}
+{"ts":"2026-11-30T15:06:59Z","level":"warn","event":"build.cancel","build":"a93a517","reason":"newer build running"}
+{"ts":"2026-11-30T15:13:21Z","level":"info","event":"image.built","bytes":412839102,"cached":false}
+{"ts":"2026-11-30T15:14:42Z","level":"error","event":"deploy.timeout","attempt":1,"seconds":60}
+{"ts":"2026-11-30T15:15:43Z","level":"info","event":"deploy.live","revision":"web-00412","ok":true}

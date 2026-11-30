@@ -1,0 +1,24 @@
+# Build and deploy on every push to main.
+name: deploy
+on:
+  push:
+    branches: [main, production]
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Deploy
+        run: gcloud run services update web --image "$IMAGE" --region us-west1
+        env:
+          IMAGE: us-docker.pkg.dev/example/web:${{ github.sha }}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MarkLook frame</title>
+<style>
+:root { --bg1: #eef2f8; --bg2: #d5deea; --win: #ffffff; --bar: #f6f7f9; --line: #dfe2e7; --fg: #2b2f35; --muted: #8a9099; --btn: #e9ebef; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg1: #1c2433; --bg2: #0b0f16; --win: #0d1117; --bar: #1f242b; --line: #30363d; --fg: #e6edf3; --muted: #8b949e; --btn: #2d333b; }
+}
+html, body { margin: 0; height: 100%; }
+body { background: radial-gradient(120% 120% at 20% 0%, var(--bg1), var(--bg2)); display: flex; align-items: center; justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+.win { width: 1060px; height: 680px; border-radius: 14px; overflow: hidden; background: var(--win); display: flex; flex-direction: column;
+  box-shadow: 0 28px 70px rgba(0,0,0,.30), 0 0 0 .5px rgba(0,0,0,.28); }
+.bar { height: 42px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--bar); border-bottom: 1px solid var(--line); color: var(--fg); }
+.ic { width: 18px; height: 18px; border-radius: 50%; background: var(--muted); opacity: .55; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--win); font-size: 11px; font-weight: 700; }
+.name { font-weight: 600; font-size: 13.5px; margin-left: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.app .bar { justify-content: flex-start; position: relative; }
+.app .name { position: absolute; left: 0; right: 0; text-align: center; margin: 0; pointer-events: none; }
+.app .ic, .app .open { display: none; }
+.ql .dot { display: none; }
+.open { margin-left: auto; font-size: 12.5px; background: var(--btn); padding: 5px 12px; border-radius: 8px; }
+iframe { border: 0; flex: 1; width: 100%; background: var(--win); }
+</style></head>
+<body>
+<div class="win" id="win">
+  <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="ic">✕</span><span class="ic">↗</span><span class="name" id="name"></span><span class="open" id="open"></span></div>
+  <iframe id="frame" title="preview"></iframe>
+</div>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById("name").textContent = p.get("title") || "";
+document.getElementById("open").textContent = "Open with " + (p.get("app") || "TextEdit");
+document.getElementById("frame").src = p.get("src");
+document.getElementById("win").className = "win " + (p.get("mode") || "ql");
+</script>
+</body></html>

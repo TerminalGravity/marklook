@@ -1,0 +1,19 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 4b1c2d0..9e8f7a1 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -5,9 +5,12 @@ on:
+ concurrency:
+   group: deploy-${{ github.ref_name }}
+-  cancel-in-progress: false
++  cancel-in-progress: true
+ jobs:
+   build:
+     steps:
+       - uses: docker/build-push-action@v6
+         with:
+-          no-cache: true
++          cache-from: type=gha
++          cache-to: type=gha,mode=max
++      - name: Notify
++        run: ./scripts/notify.sh "$GITHUB_SHA"

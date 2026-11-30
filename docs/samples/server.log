@@ -1,0 +1,11 @@
+2026-11-30 08:00:01.112 INFO  web-00412 listening on :8080 (node 22.11.0)
+2026-11-30 08:00:01.240 INFO  db pool ready (min=2 max=10) host=db.internal
+2026-11-30 08:03:17.551 DEBUG GET /api/health 200 3ms
+2026-11-30 08:05:42.019 WARN  slow query 1840ms: SELECT * FROM orders WHERE status = $1
+2026-11-30 08:05:42.020 WARN  consider an index on orders(status)
+2026-11-30 08:11:09.804 ERROR POST /api/checkout 502 upstream timeout after 30000ms
+2026-11-30 08:11:09.805 ERROR   at PaymentClient.charge (payments.ts:88)
+2026-11-30 08:11:10.330 INFO  retry 1/3 for order 10423
+2026-11-30 08:11:11.902 INFO  POST /api/checkout 200 1572ms order=10423
+2026-11-30 08:15:00.000 INFO  cron: rotated logs, 3 files, 41.2 MB freed
+2026-11-30 08:20:33.471 DEBUG see https://status.example.com/incidents/481 for the upstream status
