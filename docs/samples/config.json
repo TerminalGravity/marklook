@@ -1,0 +1,4 @@
+{
+  "jiraBaseURL": "https://example.atlassian.net",
+  "people": { "5c0ffee0": "Ada Lovelace", "5bead123": "Grace Hopper" }
+}
