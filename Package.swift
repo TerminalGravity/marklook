@@ -12,12 +12,15 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-cmark.git", branch: "gfm"),
     ],
     targets: [
+        .binaryTarget(name: "CDuckDB", path: "build/CDuckDB.xcframework"),
         .target(
             name: "MarkLookCore",
             dependencies: [
+                "CDuckDB",
                 .product(name: "cmark-gfm", package: "swift-cmark"),
                 .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
-            ]
+            ],
+            linkerSettings: [.linkedLibrary("c++")]
         ),
         .executableTarget(name: "marklook", dependencies: ["MarkLookCore"]),
         .testTarget(name: "MarkLookCoreTests", dependencies: ["MarkLookCore"], resources: [.copy("Fixtures")]),

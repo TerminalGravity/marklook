@@ -6,7 +6,7 @@ public enum Supported {
     public static let extensions: [String] = [
         "md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdtxt", "rmd", "qmd", "mdx", "wiki", "jira",
         "txt", "text", "log", "out", "err", "stderr", "stdout", "headers", "trace",
-        "tsv", "tab", "csv", "xlsx", "xlsm",
+        "tsv", "tab", "csv", "xlsx", "xlsm", "parquet",
         "json", "jsonl", "ndjson", "geojson", "har", "webmanifest", "jsonc",
         "diff", "patch",
         "js", "mjs", "cjs", "jsx", "ts", "tsx", "cts", "swift", "go", "rs", "java", "kt", "c", "h", "cc", "cpp", "hpp", "m",

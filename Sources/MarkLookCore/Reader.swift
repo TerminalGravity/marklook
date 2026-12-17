@@ -11,10 +11,12 @@ extension MarkLook {
     /// Suffixes that describe a file's role, not its language (QLOmni's list): `compose.yml.example` is YAML.
     static let roleSuffixes: Set<String> = ["example", "sample", "local", "development", "dev", "production", "prod", "staging", "test", "dist", "template", "tmpl"]
 
-    /// Reads a file for preview: the whole file for workbooks, otherwise the first `readLimit` bytes.
+    /// Reads workbooks in full, Parquet by URL, and at most `readLimit` bytes of text.
     public static func read(_ url: URL) throws -> (data: Data, size: Int) {
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         let ext = url.pathExtension.lowercased()
+        // DuckDB seeks to the Parquet footer and reads selected column chunks directly.
+        if ext == "parquet" { return (Data(), size) }
         if ext == "xlsx" || ext == "xlsm" {
             guard size <= workbookLimit else { return (Data(), size) }
             return (try Data(contentsOf: url), size)
@@ -59,7 +61,7 @@ extension MarkLook {
         return ""
     }
 
-    /// Renders any supported file: Markdown or Jira wiki, delimited tables, XLSX, JSON, code, diffs and logs.
+    /// Renders any supported file: Markdown or Jira wiki, delimited tables, Parquet, XLSX, JSON, code, diffs and logs.
     public static func renderFile(
         url: URL,
         data: Data,
@@ -70,6 +72,9 @@ extension MarkLook {
     ) -> RenderedDocument {
         let fileSize = max(fileSize, data.count)
         let rawExt = url.pathExtension.lowercased()
+        if rawExt == "parquet" {
+            return page(Parquet.preview(url), kind: "table", footer: footer)
+        }
         if rawExt == "xlsx" || rawExt == "xlsm" {
             if data.isEmpty && fileSize > workbookLimit {
                 return page("<div class=\"meta\">This workbook is \(bytes(fileSize)). MarkLook previews workbooks up to \(bytes(workbookLimit)).</div>", kind: "spreadsheet", footer: footer)
