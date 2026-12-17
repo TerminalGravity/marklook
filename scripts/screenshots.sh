@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 version=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
 build=$(sed -n 's/.*CURRENT_PROJECT_VERSION: "\(.*\)"/\1/p' project.yml)
+./scripts/prepare-duckdb.sh
 swift build -c release --product marklook >/dev/null
 mkdir -p build/shots docs/screenshots
 export AGENT_BROWSER_SESSION=marklook-shots

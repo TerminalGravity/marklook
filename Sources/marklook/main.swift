@@ -72,13 +72,13 @@ while k < args.count {
     k += 1
 }
 
-guard let input, let text = read(input) ?? (FileManager.default.fileExists(atPath: input) ? "" : nil) else {
+guard let input, FileManager.default.isReadableFile(atPath: input) else {
     FileHandle.standardError.write("marklook: cannot read input\n".data(using: .utf8)!)
     exit(1)
 }
 let url = URL(fileURLWithPath: input).standardizedFileURL
 let doc: RenderedDocument
-if let forced {
+if let forced, let text = read(input) {
     doc = MarkLook.render(text: text, fileURL: url, format: forced, footer: footer, config: config)
 } else {
     let (data, size) = (try? MarkLook.read(url)) ?? (Data(), 0)

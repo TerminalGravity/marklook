@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Quick Look for the files you read every day.</b><br>
-  Markdown, Jira wiki markup, TSV, JSON, YAML, logs, diffs and code in Finder's Space-bar preview.<br>
+  Markdown, Jira wiki markup, Parquet, TSV, JSON, YAML, logs, diffs and code in Finder's Space-bar preview.<br>
   Push <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> for the same view of Excel, CSV and every other type. Light mode and dark mode for every type.
 </p>
 
@@ -14,7 +14,6 @@
   <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-111?logo=apple&logoColor=white">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white">
   <img alt="Quick Look extension" src="https://img.shields.io/badge/Quick%20Look-extension-0A84FF">
-  <img alt="No runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-cmark--gfm%20only-2ea44f">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
@@ -23,20 +22,22 @@
 ## What it does
 
 - **Reads Jira wiki markup.** It renders ticket bodies kept in `.md` files: `h2.` headings, `{{monospace}}`, `||tables||`, `{panel}`, `{noformat}`, mentions and `!images!`. It finds the format of each file by itself.
+- **Previews Apache Parquet.** Select a `.parquet` file in Finder and press Space for a scrollable grid with row and column counts. Zoned timestamps display in UTC. Large previews show the first 1,000 rows, 64 columns or 20,000 cells, whichever limit comes first. Long values are shortened after 512 characters.
 - **Shows tables as a spreadsheet.** TSV, CSV and XLSX files show a grid with sticky column headers, row numbers, number alignment and every sheet. Excel number formats (`#,##0.00`, `0.0%`, dates and times) are applied.
 - **Colors code and data.** JSON is reformatted with its key order kept. JSONL, YAML, TOML, SQL, shell, Python, TypeScript and about 40 other types get color and line numbers.
-- **Previews files that macOS shows only as an icon.** Dotfiles (`.gitignore`, `.zshrc`, `.env.production`), files with no extension (`Makefile`, `Dockerfile`, `LICENSE`, a `deploy` script with a shebang) and config copies such as `docker-compose.yml.example`. Binary files are declined, so macOS shows its normal preview for them.
+- **Previews files that macOS shows only as an icon.** Dotfiles (`.gitignore`, `.zshrc`, `.env.production`), files with no extension (`Makefile`, `Dockerfile`, `LICENSE`, a `deploy` script with a shebang) and config copies such as `docker-compose.yml.example`. Other binary files are declined, so macOS shows its normal preview for them.
 - **Reads any text encoding.** UTF-8, UTF-16 and UTF-32 with a byte order mark, Shift JIS, EUC-KR, GB 18030 and Windows-1252. Files larger than 4 MiB show their first 4 MiB and say so.
 - **Makes logs easy to scan.** Timestamps, `ERROR`, `WARN` and URLs are colored in `.log`, `.out`, `.err` and `.stderr` files, and in TSV cells.
 - **Peeks at any file with <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>.** Select files in Finder and push the shortcut. A floating MarkLook panel opens for each file. Push Space or Esc to close it. This also works for `.csv`, `.xlsx`, `.txt` and `.ts`, which macOS keeps for its own Space preview.
 - **Follows the system appearance.** Every view has a light theme and a dark theme.
-- **Stays fast and local.** One small Swift renderer, no JavaScript and no network. A 2 MB file renders in well under a second.
+- **Stays fast and local.** The Swift renderer uses bundled libraries and needs no network or JavaScript.
 
 ## Supported files
 
 | Group | Extensions | Space in Finder | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> and Open With |
 |---|---|:---:|:---:|
 | Markdown and Jira | `md` `markdown` `mdx` `rmd` `qmd` `wiki` `jira` … | ✅ | ✅ |
+| Tables | `parquet` | ✅ | ✅ |
 | Tables | `tsv` `tab` | ✅ | ✅ |
 | Tables | `csv` `xlsx` `xlsm` | macOS keeps its own preview | ✅ |
 | JSON | `json` `jsonl` `ndjson` `geojson` `har` `jsonc` | ✅ | ✅ |
@@ -179,7 +180,7 @@ The content in each screenshot is MarkLook's real output for a file in [`docs/sa
 
 ## Install
 
-You need macOS 13 or later, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and an Apple Development signing certificate.
+MarkLook requires macOS 13 or later. The default build uses Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and an Apple Development signing certificate.
 
 ```sh
 git clone https://github.com/TerminalGravity/marklook.git
@@ -187,7 +188,9 @@ cd marklook
 ./scripts/install.sh
 ```
 
-The script builds the app, copies it to `/Applications`, and turns on the Quick Look extension. It finds your team ID from your first valid Apple Development certificate. To use a different team, set `MARKLOOK_TEAM` first.
+For a local build without a signing certificate or XcodeGen, run `./scripts/install.sh --local` with the Swift 6.4 command-line tools. This signs the app and extension ad hoc for this Mac. Both build paths download and verify pinned DuckDB static libraries during setup. No separate DuckDB installation is needed.
+
+The script builds the app, copies it to `/Applications`, and turns on the Quick Look extension. The default build finds your team ID from your first valid Apple Development certificate. To use a different team, set `MARKLOOK_TEAM` first.
 
 If a different Markdown preview still shows, turn it off:
 
@@ -234,6 +237,7 @@ Without this file, a mention shows as `@user` and an issue key stays as text. Th
 The package also builds a `marklook` command that writes the same HTML:
 
 ```sh
+./scripts/prepare-duckdb.sh
 swift build -c release
 .build/release/marklook docs/samples/budget.xlsx -o budget.html   # any supported type
 .build/release/marklook --detect notes/*.md                        # prints jira or markdown for each file
@@ -257,6 +261,7 @@ Open With         ──► MarkLook.app document window ───┘
 | Jira wiki markup | [`JiraRenderer.swift`](Sources/MarkLookCore/JiraRenderer.swift) |
 | Jira or Markdown detection | [`Format.swift`](Sources/MarkLookCore/Format.swift) |
 | Markdown (cmark-gfm) | [`MarkdownRenderer.swift`](Sources/MarkLookCore/MarkdownRenderer.swift) |
+| Parquet, read directly by URL with DuckDB | [`Parquet.swift`](Sources/MarkLookCore/Parquet.swift) |
 | TSV and CSV parsing, header detection | [`Delimited.swift`](Sources/MarkLookCore/Delimited.swift) |
 | XLSX: ZIP reader, shared strings, styles, number formats | [`XLSX.swift`](Sources/MarkLookCore/XLSX.swift) |
 | Spreadsheet grid | [`Grid.swift`](Sources/MarkLookCore/Grid.swift) |
@@ -270,7 +275,8 @@ The XLSX reader uses Apple's Compression framework and `XMLParser`. It has no th
 ## Development
 
 ```sh
-swift test                  # 56 tests: Jira, Markdown, TSV/CSV, XLSX, JSON, code, logs, file names, encodings, types
+./scripts/prepare-duckdb.sh # prepares the local XCFramework before SwiftPM resolves the package
+swift test
 ./scripts/sync-types.sh     # rewrites the content-type lists in project.yml from Supported.swift
 ./scripts/screenshots.sh    # renders docs/samples and takes the light and dark screenshots (needs agent-browser)
 ./scripts/install.sh        # builds and installs the app and the extension
@@ -286,6 +292,7 @@ uv run --with openpyxl scripts/make-xlsx-sample.py   # makes docs/samples/budget
 
 - [QLOmni](https://github.com/j-256/qlomni) documented how Quick Look routes broad types, the binary screen, role suffixes and the encoding fallbacks. MarkLook applies the same findings.
 - [cmark-gfm](https://github.com/swiftlang/swift-cmark) renders the Markdown.
+- [DuckDB](https://github.com/duckdb/duckdb) reads Parquet files. Its [license](App/DuckDB-LICENSE.txt) ships with the app.
 
 ## License
 

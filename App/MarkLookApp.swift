@@ -38,7 +38,7 @@ struct PreviewDocument: FileDocument {
     let data: Data
 
     init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
+        data = configuration.file.filename?.lowercased().hasSuffix(".parquet") == true ? Data() : configuration.file.regularFileContents ?? Data()
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
